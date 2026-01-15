@@ -1,0 +1,637 @@
+<!-- employee-profile/employee-profile.component.html -->
+<div class="profile-container">
+  <!-- Profile Header -->
+  <div class="profile-header">
+    <div class="header-content">
+      <div class="user-avatar">
+        {{ (currentUser?.name?.charAt(0) || 'U').toUpperCase() }}
+      </div>
+      <div class="user-info">
+        <h1>{{ currentUser?.name }}</h1>
+        <p class="user-email">{{ currentUser?.email }}</p>
+        <p class="user-role">{{ currentUser?.role | titlecase }}</p>
+      </div>
+    </div>
+    
+    <!-- Profile Completion -->
+    <div class="completion-widget">
+      <h3>Profile Completion</h3>
+      <div class="progress-circle">
+        <svg width="120" height="120">
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#e0e0e0" stroke-width="10"></circle>
+          <circle 
+            cx="60" 
+            cy="60" 
+            r="50" 
+            fill="none" 
+            [attr.stroke]="getCompletionColor()" 
+            stroke-width="10"
+            [attr.stroke-dasharray]="(profileCompletion / 100 * 314) + ' 314'"
+            stroke-linecap="round"
+            transform="rotate(-90 60 60)">
+          </circle>
+        </svg>
+        <div class="progress-text">{{ profileCompletion }}%</div>
+      </div>
+      <p *ngIf="profileCompletion < 100" class="completion-message">
+        Complete your profile to unlock all features
+      </p>
+    </div>
+  </div>
+
+  <!-- Message Alert -->
+  <div *ngIf="message" class="alert" [ngClass]="'alert-' + messageType">
+    {{ message }}
+  </div>
+
+  <!-- Profile Tabs -->
+  <div class="profile-tabs">
+    <button 
+      class="profile-tab-btn" 
+      [class.active]="activeTab === 'personal'" 
+      (click)="setActiveTab('personal')">
+      👤 Personal Info
+    </button>
+    <button 
+      class="profile-tab-btn" 
+      [class.active]="activeTab === 'contact'" 
+      (click)="setActiveTab('contact')">
+      📞 Contact Info
+    </button>
+    <button 
+      class="profile-tab-btn" 
+      [class.active]="activeTab === 'address'" 
+      (click)="setActiveTab('address')">
+      🏠 Address
+    </button>
+    <button 
+      class="profile-tab-btn" 
+      [class.active]="activeTab === 'professional'" 
+      (click)="setActiveTab('professional')">
+      💼 Professional
+    </button>
+    <button 
+      class="profile-tab-btn" 
+      [class.active]="activeTab === 'bank'" 
+      (click)="setActiveTab('bank')">
+      🏦 Bank Details
+    </button>
+    <button 
+      class="profile-tab-btn" 
+      [class.active]="activeTab === 'education'" 
+      (click)="setActiveTab('education')">
+      🎓 Education
+    </button>
+    <button 
+      class="profile-tab-btn" 
+      [class.active]="activeTab === 'additional'" 
+      (click)="setActiveTab('additional')">
+      ➕ Additional
+    </button>
+  </div>
+
+  <!-- Tab Content -->
+  <div class="tab-content">
+    
+    <!-- Personal Information Tab -->
+    <div *ngIf="activeTab === 'personal'" class="form-section">
+      <h2>Personal Information</h2>
+      <form (ngSubmit)="onSubmitPersonal()">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="dateOfBirth">Date of Birth</label>
+            <input 
+              type="date" 
+              id="dateOfBirth" 
+              name="dateOfBirth" 
+              [(ngModel)]="personalForm.dateOfBirth" 
+              class="form-control">
+          </div>
+
+          <div class="form-group">
+            <label for="gender">Gender</label>
+            <select 
+              id="gender" 
+              name="gender" 
+              [(ngModel)]="personalForm.gender" 
+              class="form-control">
+              <option value="">Select Gender</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="maritalStatus">Marital Status</label>
+            <select 
+              id="maritalStatus" 
+              name="maritalStatus" 
+              [(ngModel)]="personalForm.maritalStatus" 
+              class="form-control">
+              <option value="">Select Status</option>
+              <option value="single">Single</option>
+              <option value="married">Married</option>
+              <option value="divorced">Divorced</option>
+              <option value="widowed">Widowed</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="bloodGroup">Blood Group</label>
+            <select 
+              id="bloodGroup" 
+              name="bloodGroup" 
+              [(ngModel)]="personalForm.bloodGroup" 
+              class="form-control">
+              <option value="">Select Blood Group</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="loading">
+          <span *ngIf="!loading">💾 Save Personal Information</span>
+          <span *ngIf="loading">Saving...</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Contact Information Tab -->
+    <div *ngIf="activeTab === 'contact'" class="form-section">
+      <h2>Contact Information</h2>
+      <form (ngSubmit)="onSubmitContact()">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="phoneNumber">Phone Number *</label>
+            <input 
+              type="tel" 
+              id="phoneNumber" 
+              name="phoneNumber" 
+              [(ngModel)]="contactForm.phoneNumber" 
+              class="form-control"
+              placeholder="+91 XXXXXXXXXX">
+          </div>
+
+          <div class="form-group">
+            <label for="alternatePhoneNumber">Alternate Phone Number</label>
+            <input 
+              type="tel" 
+              id="alternatePhoneNumber" 
+              name="alternatePhoneNumber" 
+              [(ngModel)]="contactForm.alternatePhoneNumber" 
+              class="form-control"
+              placeholder="+91 XXXXXXXXXX">
+          </div>
+        </div>
+
+        <h3 class="section-title">Emergency Contact</h3>
+        
+        <div class="form-group">
+          <label for="emergencyContactName">Emergency Contact Name *</label>
+          <input 
+            type="text" 
+            id="emergencyContactName" 
+            name="emergencyContactName" 
+            [(ngModel)]="contactForm.emergencyContactName" 
+            class="form-control"
+            placeholder="Enter emergency contact name">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="emergencyContactNumber">Emergency Contact Number *</label>
+            <input 
+              type="tel" 
+              id="emergencyContactNumber" 
+              name="emergencyContactNumber" 
+              [(ngModel)]="contactForm.emergencyContactNumber" 
+              class="form-control"
+              placeholder="+91 XXXXXXXXXX">
+          </div>
+
+          <div class="form-group">
+            <label for="emergencyContactRelation">Relationship</label>
+            <input 
+              type="text" 
+              id="emergencyContactRelation" 
+              name="emergencyContactRelation" 
+              [(ngModel)]="contactForm.emergencyContactRelation" 
+              class="form-control"
+              placeholder="e.g., Father, Mother, Spouse">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="loading">
+          <span *ngIf="!loading">💾 Save Contact Information</span>
+          <span *ngIf="loading">Saving...</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Address Information Tab -->
+    <div *ngIf="activeTab === 'address'" class="form-section">
+      <h2>Address Information</h2>
+      <form (ngSubmit)="onSubmitAddress()">
+        <h3 class="section-title">Current Address</h3>
+        
+        <div class="form-group">
+          <label for="currentAddress">Address *</label>
+          <textarea 
+            id="currentAddress" 
+            name="currentAddress" 
+            [(ngModel)]="addressForm.currentAddress" 
+            class="form-control"
+            rows="3"
+            placeholder="Enter your current address"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="currentCity">City *</label>
+            <input 
+              type="text" 
+              id="currentCity" 
+              name="currentCity" 
+              [(ngModel)]="addressForm.currentCity" 
+              class="form-control"
+              placeholder="Enter city">
+          </div>
+
+          <div class="form-group">
+            <label for="currentState">State *</label>
+            <input 
+              type="text" 
+              id="currentState" 
+              name="currentState" 
+              [(ngModel)]="addressForm.currentState" 
+              class="form-control"
+              placeholder="Enter state">
+          </div>
+
+          <div class="form-group">
+            <label for="currentPincode">Pincode *</label>
+            <input 
+              type="text" 
+              id="currentPincode" 
+              name="currentPincode" 
+              [(ngModel)]="addressForm.currentPincode" 
+              class="form-control"
+              placeholder="Enter pincode">
+          </div>
+        </div>
+
+        <h3 class="section-title">
+          Permanent Address
+          <label class="checkbox-label">
+            <input 
+              type="checkbox" 
+              [(ngModel)]="addressForm.sameAsCurrent"
+              (change)="addressForm.sameAsCurrent && copyCurrentToPermanent()"
+              name="sameAsCurrent">
+            Same as Current Address
+          </label>
+        </h3>
+        
+        <div class="form-group">
+          <label for="permanentAddress">Address</label>
+          <textarea 
+            id="permanentAddress" 
+            name="permanentAddress" 
+            [(ngModel)]="addressForm.permanentAddress" 
+            class="form-control"
+            rows="3"
+            placeholder="Enter your permanent address"
+            [disabled]="addressForm.sameAsCurrent"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="permanentCity">City</label>
+            <input 
+              type="text" 
+              id="permanentCity" 
+              name="permanentCity" 
+              [(ngModel)]="addressForm.permanentCity" 
+              class="form-control"
+              placeholder="Enter city"
+              [disabled]="addressForm.sameAsCurrent">
+          </div>
+
+          <div class="form-group">
+            <label for="permanentState">State</label>
+            <input 
+              type="text" 
+              id="permanentState" 
+              name="permanentState" 
+              [(ngModel)]="addressForm.permanentState" 
+              class="form-control"
+              placeholder="Enter state"
+              [disabled]="addressForm.sameAsCurrent">
+          </div>
+
+          <div class="form-group">
+            <label for="permanentPincode">Pincode</label>
+            <input 
+              type="text" 
+              id="permanentPincode" 
+              name="permanentPincode" 
+              [(ngModel)]="addressForm.permanentPincode" 
+              class="form-control"
+              placeholder="Enter pincode"
+              [disabled]="addressForm.sameAsCurrent">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="loading">
+          <span *ngIf="!loading">💾 Save Address Information</span>
+          <span *ngIf="loading">Saving...</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Professional Information Tab -->
+    <div *ngIf="activeTab === 'professional'" class="form-section">
+      <h2>Professional Information</h2>
+      <form (ngSubmit)="onSubmitProfessional()">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="employeeCode">Employee Code</label>
+            <input 
+              type="text" 
+              id="employeeCode" 
+              name="employeeCode" 
+              [(ngModel)]="professionalForm.employeeCode" 
+              class="form-control"
+              placeholder="Enter employee code">
+          </div>
+
+          <div class="form-group">
+            <label for="designation">Designation</label>
+            <input 
+              type="text" 
+              id="designation" 
+              name="designation" 
+              [(ngModel)]="professionalForm.designation" 
+              class="form-control"
+              placeholder="Enter designation">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="department">Department</label>
+            <input 
+              type="text" 
+              id="department" 
+              name="department" 
+              [(ngModel)]="professionalForm.department" 
+              class="form-control"
+              placeholder="Enter department">
+          </div>
+
+          <div class="form-group">
+            <label for="dateOfJoining">Date of Joining</label>
+            <input 
+              type="date" 
+              id="dateOfJoining" 
+              name="dateOfJoining" 
+              [(ngModel)]="professionalForm.dateOfJoining" 
+              class="form-control">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="reportingManagerName">Reporting Manager</label>
+          <input 
+            type="text" 
+            id="reportingManagerName" 
+            name="reportingManagerName" 
+            [(ngModel)]="professionalForm.reportingManagerName" 
+            class="form-control"
+            placeholder="Enter reporting manager name">
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="loading">
+          <span *ngIf="!loading">💾 Save Professional Information</span>
+          <span *ngIf="loading">Saving...</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Bank Details Tab -->
+    <div *ngIf="activeTab === 'bank'" class="form-section">
+      <h2>Bank Details & Identification</h2>
+      <form (ngSubmit)="onSubmitBank()">
+        <h3 class="section-title">Bank Information</h3>
+        
+        <div class="form-group">
+          <label for="bankName">Bank Name</label>
+          <input 
+            type="text" 
+            id="bankName" 
+            name="bankName" 
+            [(ngModel)]="bankForm.bankName" 
+            class="form-control"
+            placeholder="Enter bank name">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="bankAccountNumber">Account Number</label>
+            <input 
+              type="text" 
+              id="bankAccountNumber" 
+              name="bankAccountNumber" 
+              [(ngModel)]="bankForm.bankAccountNumber" 
+              class="form-control"
+              placeholder="Enter account number">
+          </div>
+
+          <div class="form-group">
+            <label for="ifscCode">IFSC Code</label>
+            <input 
+              type="text" 
+              id="ifscCode" 
+              name="ifscCode" 
+              [(ngModel)]="bankForm.ifscCode" 
+              class="form-control"
+              placeholder="Enter IFSC code">
+          </div>
+        </div>
+
+        <h3 class="section-title">Identification Details</h3>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="panNumber">PAN Number</label>
+            <input 
+              type="text" 
+              id="panNumber" 
+              name="panNumber" 
+              [(ngModel)]="bankForm.panNumber" 
+              class="form-control"
+              placeholder="Enter PAN number"
+              maxlength="10">
+          </div>
+
+          <div class="form-group">
+            <label for="aadharNumber">Aadhar Number</label>
+            <input 
+              type="text" 
+              id="aadharNumber" 
+              name="aadharNumber" 
+              [(ngModel)]="bankForm.aadharNumber" 
+              class="form-control"
+              placeholder="Enter Aadhar number"
+              maxlength="12">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="passportNumber">Passport Number (Optional)</label>
+          <input 
+            type="text" 
+            id="passportNumber" 
+            name="passportNumber" 
+            [(ngModel)]="bankForm.passportNumber" 
+            class="form-control"
+            placeholder="Enter passport number">
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="loading">
+          <span *ngIf="!loading">💾 Save Bank Details</span>
+          <span *ngIf="loading">Saving...</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Education Tab -->
+    <div *ngIf="activeTab === 'education'" class="form-section">
+      <h2>Education Information</h2>
+      <form (ngSubmit)="onSubmitEducation()">
+        <div class="form-group">
+          <label for="highestQualification">Highest Qualification</label>
+          <select 
+            id="highestQualification" 
+            name="highestQualification" 
+            [(ngModel)]="educationForm.highestQualification" 
+            class="form-control">
+            <option value="">Select Qualification</option>
+            <option value="High School">High School</option>
+            <option value="Diploma">Diploma</option>
+            <option value="Bachelor's Degree">Bachelor's Degree</option>
+            <option value="Master's Degree">Master's Degree</option>
+            <option value="PhD">PhD</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="university">University / Institution</label>
+          <input 
+            type="text" 
+            id="university" 
+            name="university" 
+            [(ngModel)]="educationForm.university" 
+            class="form-control"
+            placeholder="Enter university or institution name">
+        </div>
+
+        <div class="form-group">
+          <label for="yearOfPassing">Year of Passing</label>
+          <input 
+            type="number" 
+            id="yearOfPassing" 
+            name="yearOfPassing" 
+            [(ngModel)]="educationForm.yearOfPassing" 
+            class="form-control"
+            placeholder="Enter year of passing"
+            min="1950"
+            max="2030">
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="loading">
+          <span *ngIf="!loading">💾 Save Education Information</span>
+          <span *ngIf="loading">Saving...</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Additional Information Tab -->
+    <div *ngIf="activeTab === 'additional'" class="form-section">
+      <h2>Additional Information</h2>
+      <form (ngSubmit)="onSubmitAdditional()">
+        <h3 class="section-title">Skills</h3>
+        <div class="tags-input-container">
+          <div class="tags-display">
+            <span 
+              *ngFor="let skill of additionalForm.skills; let i = index" 
+              class="tag">
+              {{ skill }}
+              <button type="button" class="tag-remove" (click)="removeSkill(i)">×</button>
+            </span>
+          </div>
+          <div class="tag-input-wrapper">
+            <input 
+              type="text" 
+              [(ngModel)]="additionalForm.newSkill" 
+              name="newSkill"
+              class="form-control"
+              placeholder="Type a skill and press Enter"
+              (keyup.enter)="addSkill(); $event.preventDefault()">
+            <button type="button" class="btn btn-secondary" (click)="addSkill()">Add Skill</button>
+          </div>
+        </div>
+
+        <h3 class="section-title">Languages</h3>
+        <div class="tags-input-container">
+          <div class="tags-display">
+            <span 
+              *ngFor="let language of additionalForm.languages; let i = index" 
+              class="tag">
+              {{ language }}
+              <button type="button" class="tag-remove" (click)="removeLanguage(i)">×</button>
+            </span>
+          </div>
+          <div class="tag-input-wrapper">
+            <input 
+              type="text" 
+              [(ngModel)]="additionalForm.newLanguage" 
+              name="newLanguage"
+              class="form-control"
+              placeholder="Type a language and press Enter"
+              (keyup.enter)="addLanguage(); $event.preventDefault()">
+            <button type="button" class="btn btn-secondary" (click)="addLanguage()">Add Language</button>
+          </div>
+        </div>
+
+        <h3 class="section-title">Hobbies & Interests</h3>
+        <div class="form-group">
+          <textarea 
+            id="hobbies" 
+            name="hobbies" 
+            [(ngModel)]="additionalForm.hobbies" 
+            class="form-control"
+            rows="4"
+            placeholder="Tell us about your hobbies and interests..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="loading">
+          <span *ngIf="!loading">💾 Save Additional Information</span>
+          <span *ngIf="loading">Saving...</span>
+        </button>
+      </form>
+    </div>
+
+  </div>
+</div>

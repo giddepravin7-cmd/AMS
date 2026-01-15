@@ -1,0 +1,1214 @@
+<div class="dashboard-container">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <h2>Employee Management System</h2>
+    </div>
+    <div class="navbar-menu">
+      <span class="user-info">Welcome, {{ currentUser?.name }} (HR)</span>
+      <button class="btn btn-logout" (click)="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="dashboard-content">
+    
+    <!-- Message Alert -->
+    <div *ngIf="message" class="alert" [ngClass]="'alert-' + messageType">
+      {{ message }}
+    </div>
+
+    <!-- Main Tabs -->
+<!-- Main Tabs -->
+<div class="main-tabs">
+  <button 
+    class="main-tab-btn" 
+    [class.active]="activeTab === 'overview'" 
+    (click)="setActiveTab('overview')">
+    Overview
+  </button>
+  <button 
+    class="main-tab-btn" 
+    [class.active]="activeTab === 'leaves'" 
+    (click)="setActiveTab('leaves')">
+    Leave Management
+  </button>
+  <button 
+    class="main-tab-btn" 
+    [class.active]="activeTab === 'regularization'" 
+    (click)="setActiveTab('regularization')">
+    Regularization
+  </button>
+  <button 
+    class="main-tab-btn" 
+    [class.active]="activeTab === 'shift'" 
+    (click)="setActiveTab('shift')">
+    Shift Management
+  </button>
+</div>
+
+    <!-- ==================== OVERVIEW TAB ==================== -->
+    <div *ngIf="activeTab === 'overview'" class="tab-content-wrapper">
+      <div class="dashboard-header">
+        <h1>HR Dashboard</h1>
+        <p>Manage employee attendance and leave requests</p>
+      </div>
+
+      <div class="dashboard-cards">
+        <div class="card">
+          <h3>Total Employees</h3>
+          <p class="card-number">{{ stats.totalEmployees }}</p>
+        </div>
+
+        <div class="card">
+          <h3>Present Today</h3>
+          <p class="card-number">{{ stats.presentToday }}</p>
+        </div>
+
+        <div class="card card-warning">
+          <h3>Pending Leave Requests</h3>
+          <p class="card-number">{{ stats.pendingLeaveRequests }}</p>
+        </div>
+
+        <div class="card card-success">
+          <h3>Approved Leaves</h3>
+          <p class="card-number">{{ stats.approvedLeaves }}</p>
+        </div>
+
+        <div class="card card-danger">
+          <h3>Rejected Leaves</h3>
+          <p class="card-number">{{ stats.rejectedLeaves }}</p>
+        </div>
+      </div>
+
+      <div class="card card-info">
+        <h3>Pending Regularizations</h3>
+        <p class="card-number">{{ stats.pendingRegularizations }}</p>
+      </div>
+
+      <div class="card card-success">
+        <h3>Approved Regularizations</h3>
+        <p class="card-number">{{ stats.approvedRegularizations }}</p>
+      </div>
+
+      <div class="card card-danger">
+        <h3>Rejected Regularizations</h3>
+        <p class="card-number">{{ stats.rejectedRegularizations }}</p>
+      </div>
+
+      <!-- In the Overview tab, add after existing cards -->
+          <div class="card">
+            <h3>Total Shifts</h3>
+            <p class="card-number">{{ stats.totalShifts }}</p>
+          </div>
+
+          <div class="card">
+            <h3>Active Assignments</h3>
+            <p class="card-number">{{ stats.totalAssignments }}</p>
+          </div>
+
+          <div class="card card-warning">
+            <h3>Pending Shift Changes</h3>
+            <p class="card-number">{{ stats.pendingShiftChangeRequests }}</p>
+          </div>
+
+      <div class="info-box">
+        <h3>🎉 Welcome to HR Dashboard!</h3>
+        <p>Navigate to the Leave Management tab to review and process employee leave requests.</p>
+      </div>
+    </div>
+
+    <!-- ==================== LEAVE MANAGEMENT TAB ==================== -->
+    <div *ngIf="activeTab === 'leaves'" class="tab-content-wrapper">
+      <div class="leave-header-section">
+        <h1>Leave Request Management</h1>
+        <p>Review and process employee leave requests</p>
+      </div>
+
+      <!-- Statistics Cards -->
+      <div class="stats-cards">
+        <div class="stat-card stat-pending">
+          <div class="stat-content">
+            <h3>Pending</h3>
+            <p class="stat-number">{{ stats.pendingLeaveRequests }}</p>
+          </div>
+        </div>
+
+        <div class="stat-card stat-approved">
+          <div class="stat-content">
+            <h3>Approved</h3>
+            <p class="stat-number">{{ stats.approvedLeaves }}</p>
+          </div>
+        </div>
+
+        <div class="stat-card stat-rejected">
+          <div class="stat-content">
+            <h3>Rejected</h3>
+            <p class="stat-number">{{ stats.rejectedLeaves }}</p>
+          </div>
+        </div>
+
+        <div class="stat-card stat-total">
+          <div class="stat-content">
+            <h3>Total Requests</h3>
+            <p class="stat-number">{{ allLeaves.length }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Buttons -->
+      <div class="filter-section">
+        <h3>Filter by Status:</h3>
+        <div class="filter-buttons">
+          <button 
+            class="filter-btn" 
+            [class.active]="leaveFilter === 'all'"
+            (click)="setLeaveFilter('all')">
+            All ({{ allLeaves.length }})
+          </button>
+          <button 
+            class="filter-btn filter-pending" 
+            [class.active]="leaveFilter === 'pending'"
+            (click)="setLeaveFilter('pending')">
+            Pending ({{ pendingLeaves.length }})
+          </button>
+          <button 
+            class="filter-btn filter-approved" 
+            [class.active]="leaveFilter === 'approved'"
+            (click)="setLeaveFilter('approved')">
+            Approved ({{ approvedLeaves.length }})
+          </button>
+          <button 
+            class="filter-btn filter-rejected" 
+            [class.active]="leaveFilter === 'rejected'"
+            (click)="setLeaveFilter('rejected')">
+            Rejected ({{ rejectedLeaves.length }})
+          </button>
+        </div>
+      </div>
+
+      <!-- Leave Requests Table -->
+      <div class="leave-requests-section">
+        <div *ngIf="loading" class="loading-state">
+          <p>Loading leave requests...</p>
+        </div>
+
+        <div *ngIf="!loading && filteredLeaves.length === 0" class="empty-state">
+          <p>📭 No leave requests found</p>
+          <p class="empty-subtitle">
+            {{ leaveFilter === 'all' ? 'No leave requests available' : 'No ' + leaveFilter + ' leave requests' }}
+          </p>
+        </div>
+
+        <div *ngIf="!loading && filteredLeaves.length > 0" class="table-container">
+          <table class="leave-table">
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Leave Type</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Days</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Applied On</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let leave of filteredLeaves">
+                <td>
+                  <div class="employee-info">
+                    <strong>{{ leave.employeeName }}</strong>
+                  </div>
+                </td>
+                <td>
+                  <span class="leave-type-badge" [class]="getLeaveTypeClass(leave.leaveType)">
+                    {{ leave.leaveType | titlecase }}
+                  </span>
+                </td>
+                <td>{{ formatDate(leave.startDate) }}</td>
+                <td>{{ formatDate(leave.endDate) }}</td>
+                <td><strong>{{ leave.totalDays }}</strong></td>
+                <td class="reason-cell">
+                  <div class="reason-text" [title]="leave.reason">
+                    {{ leave.reason }}
+                  </div>
+                </td>
+                <td>
+                  <span class="status-badge-leave" [class]="getStatusClass(leave.status)">
+                    {{ leave.status | uppercase }}
+                  </span>
+                </td>
+                <td>{{ formatDate(leave.appliedDate) }}</td>
+                <td>
+                  <div class="action-buttons" *ngIf="leave.status === 'pending'">
+                    <button 
+                      class="btn-action btn-approve" 
+                      (click)="openApproveModal(leave)"
+                      title="Approve">
+                      ✓
+                    </button>
+                    <button 
+                      class="btn-action btn-reject" 
+                      (click)="openRejectModal(leave)"
+                      title="Reject">
+                      ✗
+                    </button>
+                  </div>
+                  <div *ngIf="leave.status !== 'pending'" class="processed-info">
+                    <small>
+                      {{ leave.status | titlecase }} by<br>
+                      {{ leave.approvedBy }}<br>
+                      {{ formatDate(leave.approvedDate || '') }}
+                    </small>
+                    <div *ngIf="leave.remarks" class="remarks-info" [title]="leave.remarks">
+                      {{ leave.remarks }}
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== REGULARIZATION TAB ==================== -->
+<div *ngIf="activeTab === 'regularization'" class="tab-content-wrapper">
+  <div class="leave-header-section">
+    <h1>Regularization Request Management</h1>
+    <p>Review and process employee attendance regularization requests</p>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="stats-cards">
+    <div class="stat-card stat-pending">
+      <div class="stat-content">
+        <h3>Pending</h3>
+        <p class="stat-number">{{ stats.pendingRegularizations }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card stat-approved">
+      <div class="stat-content">
+        <h3>Approved</h3>
+        <p class="stat-number">{{ stats.approvedRegularizations }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card stat-rejected">
+      <div class="stat-content">
+        <h3>Rejected</h3>
+        <p class="stat-number">{{ stats.rejectedRegularizations }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card stat-total">
+      <div class="stat-content">
+        <h3>Total Requests</h3>
+        <p class="stat-number">{{ allRegularizations.length }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Buttons -->
+  <div class="filter-section">
+    <h3>Filter by Status:</h3>
+    <div class="filter-buttons">
+      <button 
+        class="filter-btn" 
+        [class.active]="regularizationFilter === 'all'"
+        (click)="setRegularizationFilter('all')">
+        All ({{ allRegularizations.length }})
+      </button>
+      <button 
+        class="filter-btn filter-pending" 
+        [class.active]="regularizationFilter === 'pending'"
+        (click)="setRegularizationFilter('pending')">
+        Pending ({{ pendingRegularizations.length }})
+      </button>
+      <button 
+        class="filter-btn filter-approved" 
+        [class.active]="regularizationFilter === 'approved'"
+        (click)="setRegularizationFilter('approved')">
+        Approved ({{ approvedRegularizations.length }})
+      </button>
+      <button 
+        class="filter-btn filter-rejected" 
+        [class.active]="regularizationFilter === 'rejected'"
+        (click)="setRegularizationFilter('rejected')">
+        Rejected ({{ rejectedRegularizations.length }})
+      </button>
+    </div>
+  </div>
+
+  <!-- Regularization Requests Table -->
+  <div class="leave-requests-section">
+    <div *ngIf="loading" class="loading-state">
+      <p>Loading regularization requests...</p>
+    </div>
+
+    <div *ngIf="!loading && filteredRegularizations.length === 0" class="empty-state">
+      <p>📭 No regularization requests found</p>
+      <p class="empty-subtitle">
+        {{ regularizationFilter === 'all' ? 'No regularization requests available' : 'No ' + regularizationFilter + ' regularization requests' }}
+      </p>
+    </div>
+
+    <div *ngIf="!loading && filteredRegularizations.length > 0" class="table-container">
+      <table class="leave-table">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Date</th>
+            <th>Request Type</th>
+            <th>Check-In</th>
+            <th>Check-Out</th>
+            <th>Reason</th>
+            <th>Status</th>
+            <th>Applied On</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let reg of filteredRegularizations">
+            <td>
+              <div class="employee-info">
+                <strong>{{ reg.employeeName }}</strong>
+                <br>
+                <small class="text-muted-small">ID: {{ reg.employeeId }}</small>
+              </div>
+            </td>
+            <td><strong>{{ formatDate(reg.date) }}</strong></td>
+            <td>
+              <span class="request-type-badge">
+                {{ getRequestTypeLabel(reg.requestType) }}
+              </span>
+            </td>
+            <td>
+              <span [class.text-highlight]="reg.requestedCheckInTime">
+                {{ reg.requestedCheckInTime || '-' }}
+              </span>
+            </td>
+            <td>
+              <span [class.text-highlight]="reg.requestedCheckOutTime">
+                {{ reg.requestedCheckOutTime || '-' }}
+              </span>
+            </td>
+            <td class="reason-cell">
+              <div class="reason-text" [title]="reg.reason">
+                {{ reg.reason }}
+              </div>
+            </td>
+            <td>
+              <span class="status-badge-leave" [class]="getRegularizationStatusClass(reg.status)">
+                {{ reg.status | uppercase }}
+              </span>
+            </td>
+            <td>{{ formatDate(reg.appliedDate) }}</td>
+            <td>
+              <div class="action-buttons" *ngIf="reg.status === 'pending'">
+                <button 
+                  class="btn-action btn-approve" 
+                  (click)="openApproveRegularizationModal(reg)"
+                  title="Approve">
+                  ✓
+                </button>
+                <button 
+                  class="btn-action btn-reject" 
+                  (click)="openRejectRegularizationModal(reg)"
+                  title="Reject">
+                  ✗
+                </button>
+              </div>
+              <div *ngIf="reg.status !== 'pending'" class="processed-info">
+                <small>
+                  {{ reg.status | titlecase }} by<br>
+                  {{ reg.approvedBy }}<br>
+                  {{ formatDate(reg.approvedDate || '') }}
+                </small>
+                <div *ngIf="reg.hrRemarks" class="remarks-info" [title]="reg.hrRemarks">
+                  <strong>Remarks:</strong> {{ reg.hrRemarks }}
+                </div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- ==================== APPROVE/REJECT MODAL ==================== -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ actionType === 'approve' ? '✓ Approve' : '✗ Reject' }} Leave Request</h2>
+      <button class="modal-close" (click)="closeModal()">×</button>
+    </div>
+
+    <div class="modal-body" *ngIf="selectedLeave">
+      <div class="leave-details">
+        <div class="detail-row">
+          <span class="detail-label">Employee:</span>
+          <span class="detail-value"><strong>{{ selectedLeave.employeeName }}</strong> ({{ selectedLeave.employeeId }})</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Leave Type:</span>
+          <span class="detail-value">
+            <span class="leave-type-badge" [class]="getLeaveTypeClass(selectedLeave.leaveType)">
+              {{ selectedLeave.leaveType | titlecase }}
+            </span>
+          </span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Duration:</span>
+          <span class="detail-value">
+            {{ formatDate(selectedLeave.startDate) }} to {{ formatDate(selectedLeave.endDate) }}
+            ({{ selectedLeave.totalDays }} days)
+          </span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Reason:</span>
+          <span class="detail-value">{{ selectedLeave.reason }}</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="remarks">Remarks (Optional):</label>
+        <textarea 
+          id="remarks" 
+          [(ngModel)]="remarks"
+          class="form-control"
+          rows="3"
+          placeholder="Add any comments or remarks..."></textarea>
+      </div>
+
+      <div class="confirmation-message" [class]="actionType === 'approve' ? 'confirm-approve' : 'confirm-reject'">
+        <p>
+          Are you sure you want to 
+          <strong>{{ actionType === 'approve' ? 'APPROVE' : 'REJECT' }}</strong> 
+          this leave request?
+        </p>
+        <p *ngIf="actionType === 'approve'" class="warning-text">
+          ⚠️ Approving will deduct {{ selectedLeave.totalDays }} day(s) from the employee's 
+          {{ selectedLeave.leaveType }} leave balance.
+        </p>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+      <button 
+        class="btn"
+        [class.btn-success]="actionType === 'approve'"
+        [class.btn-danger]="actionType === 'reject'"
+        (click)="confirmAction()"
+        [disabled]="loading">
+        <span *ngIf="!loading">
+          {{ actionType === 'approve' ? '✓ Approve' : '✗ Reject' }}
+        </span>
+        <span *ngIf="loading">Processing...</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== REGULARIZATION APPROVE/REJECT MODAL ==================== -->
+<div class="modal-overlay" *ngIf="showRegularizationModal" (click)="closeRegularizationModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ regularizationActionType === 'approve' ? '✓ Approve' : '✗ Reject' }} Regularization Request</h2>
+      <button class="modal-close" (click)="closeRegularizationModal()">×</button>
+    </div>
+
+    <div class="modal-body" *ngIf="selectedRegularization">
+      <div class="leave-details">
+        <div class="detail-row">
+          <span class="detail-label">Employee:</span>
+          <span class="detail-value"><strong>{{ selectedRegularization.employeeName }}</strong> ({{ selectedRegularization.employeeId }})</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Date:</span>
+          <span class="detail-value"><strong>{{ formatDate(selectedRegularization.date) }}</strong></span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Request Type:</span>
+          <span class="detail-value">
+            <span class="request-type-badge">
+              {{ getRequestTypeLabel(selectedRegularization.requestType) }}
+            </span>
+          </span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Requested Check-In:</span>
+          <span class="detail-value">
+            <strong>{{ selectedRegularization.requestedCheckInTime || 'Not requested' }}</strong>
+          </span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Requested Check-Out:</span>
+          <span class="detail-value">
+            <strong>{{ selectedRegularization.requestedCheckOutTime || 'Not requested' }}</strong>
+          </span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Reason:</span>
+          <span class="detail-value">{{ selectedRegularization.reason }}</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="regRemarks">HR Remarks (Optional):</label>
+        <textarea 
+          id="regRemarks" 
+          [(ngModel)]="regularizationRemarks"
+          class="form-control"
+          rows="3"
+          placeholder="Add any comments or remarks..."></textarea>
+      </div>
+
+      <div class="confirmation-message" [class]="regularizationActionType === 'approve' ? 'confirm-approve' : 'confirm-reject'">
+        <p>
+          Are you sure you want to 
+          <strong>{{ regularizationActionType === 'approve' ? 'APPROVE' : 'REJECT' }}</strong> 
+          this regularization request?
+        </p>
+        <p *ngIf="regularizationActionType === 'approve'" class="warning-text">
+          ⚠️ Approving will update the employee's attendance record for {{ formatDate(selectedRegularization.date) }}.
+        </p>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="closeRegularizationModal()">Cancel</button>
+      <button 
+        class="btn"
+        [class.btn-success]="regularizationActionType === 'approve'"
+        [class.btn-danger]="regularizationActionType === 'reject'"
+        (click)="confirmRegularizationAction()"
+        [disabled]="loading">
+        <span *ngIf="!loading">
+          {{ regularizationActionType === 'approve' ? '✓ Approve' : '✗ Reject' }}
+        </span>
+        <span *ngIf="loading">Processing...</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ==================== SHIFT MANAGEMENT TAB ==================== -->
+<div *ngIf="activeTab === 'shift'" class="tab-content-wrapper">
+  <div class="leave-header-section">
+    <h1>Shift Management</h1>
+    <p>Manage shifts, assignments, and shift change requests</p>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="stats-cards">
+    <div class="stat-card stat-info">
+      <div class="stat-content">
+        <h3>Total Shifts</h3>
+        <p class="stat-number">{{ stats.totalShifts }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card stat-success">
+      <div class="stat-content">
+        <h3>Active Assignments</h3>
+        <p class="stat-number">{{ stats.totalAssignments }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card stat-pending">
+      <div class="stat-content">
+        <h3>Pending Requests</h3>
+        <p class="stat-number">{{ stats.pendingShiftChangeRequests }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card stat-approved">
+      <div class="stat-content">
+        <h3>Approved Requests</h3>
+        <p class="stat-number">{{ stats.approvedShiftChangeRequests }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shift Management Sub-tabs -->
+  <div class="leave-tabs">
+    <button 
+      class="leave-tab-btn" 
+      [class.active]="shiftManagementTab === 'shifts'" 
+      (click)="setShiftManagementTab('shifts')">
+      Manage Shifts
+    </button>
+    <button 
+      class="leave-tab-btn" 
+      [class.active]="shiftManagementTab === 'assignments'" 
+      (click)="setShiftManagementTab('assignments')">
+      Shift Assignments
+    </button>
+    <button 
+      class="leave-tab-btn" 
+      [class.active]="shiftManagementTab === 'requests'" 
+      (click)="setShiftManagementTab('requests')">
+      Change Requests
+    </button>
+  </div>
+
+  <!-- ========== MANAGE SHIFTS TAB ========== -->
+  <div *ngIf="shiftManagementTab === 'shifts'" class="leave-content-section">
+    
+    <!-- Create/Edit Shift Form -->
+    <div class="form-container">
+      <h2>{{ isEditingShift ? 'Edit Shift' : 'Create New Shift' }}</h2>
+      
+      <form (ngSubmit)="onSubmitShift()">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="shiftName">Shift Name *</label>
+            <input 
+              type="text" 
+              id="shiftName" 
+              name="shiftName" 
+              [(ngModel)]="shiftForm.shiftName" 
+              class="form-control"
+              placeholder="e.g., Morning Shift"
+              required>
+          </div>
+
+          <div class="form-group">
+            <label for="shiftType">Shift Type *</label>
+            <select 
+              id="shiftType" 
+              name="shiftType" 
+              [(ngModel)]="shiftForm.shiftType" 
+              class="form-control"
+              required>
+              <option value="morning">Morning</option>
+              <option value="evening">Evening</option>
+              <option value="night">Night</option>
+              <option value="general">General</option>
+              <option value="flexible">Flexible</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="startTime">Start Time *</label>
+            <input 
+              type="time" 
+              id="startTime" 
+              name="startTime" 
+              [(ngModel)]="shiftForm.startTime" 
+              class="form-control"
+              required>
+          </div>
+
+          <div class="form-group">
+            <label for="endTime">End Time *</label>
+            <input 
+              type="time" 
+              id="endTime" 
+              name="endTime" 
+              [(ngModel)]="shiftForm.endTime" 
+              class="form-control"
+              required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="workingHours">Working Hours *</label>
+            <input 
+              type="number" 
+              id="workingHours" 
+              name="workingHours" 
+              [(ngModel)]="shiftForm.workingHours" 
+              class="form-control"
+              min="1"
+              max="24"
+              step="0.5"
+              required>
+          </div>
+
+          <div class="form-group">
+            <label for="gracePeriod">Grace Period (minutes)</label>
+            <input 
+              type="number" 
+              id="gracePeriod" 
+              name="gracePeriod" 
+              [(ngModel)]="shiftForm.gracePeriodMinutes" 
+              class="form-control"
+              min="0"
+              max="60">
+          </div>
+
+          <div class="form-group">
+            <label for="breakDuration">Break Duration (minutes)</label>
+            <input 
+              type="number" 
+              id="breakDuration" 
+              name="breakDuration" 
+              [(ngModel)]="shiftForm.breakDurationMinutes" 
+              class="form-control"
+              min="0"
+              max="120">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea 
+            id="description" 
+            name="description" 
+            [(ngModel)]="shiftForm.description" 
+            class="form-control"
+            rows="3"
+            placeholder="Additional details about this shift..."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button 
+            type="submit" 
+            class="btn btn-primary" 
+            [disabled]="loading">
+            <span *ngIf="!loading">{{ isEditingShift ? '✓ Update Shift' : '✓ Create Shift' }}</span>
+            <span *ngIf="loading">Processing...</span>
+          </button>
+          <button 
+            *ngIf="isEditingShift"
+            type="button" 
+            class="btn btn-secondary" 
+            (click)="resetShiftForm()">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Shifts List -->
+    <div class="shifts-list-section">
+      <h2>All Shifts</h2>
+      
+      <div *ngIf="allShifts.length === 0" class="empty-state">
+        <p>No shifts created yet</p>
+      </div>
+
+      <div *ngIf="allShifts.length > 0" class="table-container">
+        <table class="leave-table">
+          <thead>
+            <tr>
+              <th>Shift Name</th>
+              <th>Type</th>
+              <th>Timing</th>
+              <th>Working Hours</th>
+              <th>Grace Period</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let shift of allShifts">
+              <td><strong>{{ shift.shiftName }}</strong></td>
+              <td>
+                <span class="shift-type-badge" [class]="getShiftTypeClass(shift.shiftType)">
+                  {{ shift.shiftType | titlecase }}
+                </span>
+              </td>
+              <td>{{ shift.startTime }} - {{ shift.endTime }}</td>
+              <td>{{ shift.workingHours }} hrs</td>
+              <td>{{ shift.gracePeriodMinutes }} min</td>
+              <td>
+                <span class="status-badge-leave" [class]="shift.isActive ? 'status-approved' : 'status-rejected'">
+                  {{ shift.isActive ? 'ACTIVE' : 'INACTIVE' }}
+                </span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button 
+                    class="btn-action btn-edit" 
+                    (click)="editShift(shift)"
+                    title="Edit">
+                    ✎
+                  </button>
+                  <button 
+                    class="btn-action btn-reject" 
+                    (click)="deleteShift(shift.id)"
+                    title="Delete">
+                    🗑
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SHIFT ASSIGNMENTS TAB ========== -->
+  <div *ngIf="shiftManagementTab === 'assignments'" class="leave-content-section">
+    
+    <!-- Assign Shift Form -->
+    <div class="form-container">
+      <h2>Assign Shift to Employee</h2>
+      
+      <form (ngSubmit)="onSubmitAssignment()">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="employeeId">Employee ID *</label>
+            <input 
+              type="text" 
+              id="employeeId" 
+              name="employeeId" 
+              [(ngModel)]="assignmentForm.employeeId" 
+              class="form-control"
+              placeholder="Enter employee ID"
+              required>
+          </div>
+
+          <div class="form-group">
+            <label for="employeeName">Employee Name *</label>
+            <input 
+              type="text" 
+              id="employeeName" 
+              name="employeeName" 
+              [(ngModel)]="assignmentForm.employeeName" 
+              class="form-control"
+              placeholder="Enter employee name"
+              required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="shiftSelect">Select Shift *</label>
+            <select 
+              id="shiftSelect" 
+              name="shiftSelect" 
+              [(ngModel)]="assignmentForm.shiftId" 
+              class="form-control"
+              required>
+              <option value="0">Select a shift</option>
+              <option 
+                *ngFor="let shift of allShifts" 
+                [value]="shift.id"
+                [disabled]="!shift.isActive">
+                {{ shift.shiftName }} ({{ shift.startTime }} - {{ shift.endTime }})
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="assignmentType">Assignment Type *</label>
+            <select 
+              id="assignmentType" 
+              name="assignmentType" 
+              [(ngModel)]="assignmentForm.assignmentType" 
+              class="form-control"
+              required>
+              <option value="permanent">Permanent</option>
+              <option value="temporary">Temporary</option>
+              <option value="rotating">Rotating</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="effectiveFrom">Effective From *</label>
+            <input 
+              type="date" 
+              id="effectiveFrom" 
+              name="effectiveFrom" 
+              [(ngModel)]="assignmentForm.effectiveFrom" 
+              class="form-control"
+              required>
+          </div>
+
+          <div class="form-group" *ngIf="assignmentForm.assignmentType !== 'permanent'">
+            <label for="effectiveTo">Effective To</label>
+            <input 
+              type="date" 
+              id="effectiveTo" 
+              name="effectiveTo" 
+              [(ngModel)]="assignmentForm.effectiveTo" 
+              class="form-control"
+              [min]="assignmentForm.effectiveFrom">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="assignmentRemarks">Remarks</label>
+          <textarea 
+            id="assignmentRemarks" 
+            name="assignmentRemarks" 
+            [(ngModel)]="assignmentForm.remarks" 
+            class="form-control"
+            rows="3"
+            placeholder="Additional notes..."></textarea>
+        </div>
+
+        <button 
+          type="submit" 
+          class="btn btn-primary btn-block" 
+          [disabled]="loading">
+          <span *ngIf="!loading">✓ Assign Shift</span>
+          <span *ngIf="loading">Assigning...</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Assignments List -->
+    <div class="assignments-list-section">
+      <h2>All Shift Assignments</h2>
+      
+      <div *ngIf="allShiftAssignments.length === 0" class="empty-state">
+        <p>No shift assignments yet</p>
+      </div>
+
+      <div *ngIf="allShiftAssignments.length > 0" class="table-container">
+        <table class="leave-table">
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th>Shift</th>
+              <th>Type</th>
+              <th>Effective From</th>
+              <th>Effective To</th>
+              <th>Assigned By</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let assignment of allShiftAssignments">
+              <td>
+                <strong>{{ assignment.employeeName }}</strong><br>
+                <small class="text-muted-small">ID: {{ assignment.employeeId }}</small>
+              </td>
+              <td><strong>{{ assignment.shift?.shiftName }}</strong></td>
+              <td>
+                <span class="assignment-type-badge">
+                  {{ assignment.assignmentType | titlecase }}
+                </span>
+              </td>
+              <td>{{ formatDate(assignment.effectiveFrom) }}</td>
+              <td>{{ assignment.effectiveTo ? formatDate(assignment.effectiveTo) : 'N/A' }}</td>
+              <td>{{ assignment.assignedBy }}</td>
+              <td>
+                <span class="status-badge-leave" [class]="assignment.isActive ? 'status-approved' : 'status-rejected'">
+                  {{ assignment.isActive ? 'ACTIVE' : 'INACTIVE' }}
+                </span>
+              </td>
+              <td>
+                <button 
+                  class="btn-small btn-danger-small" 
+                  (click)="deleteAssignment(assignment.id)">
+                  Remove
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SHIFT CHANGE REQUESTS TAB ========== -->
+  <div *ngIf="shiftManagementTab === 'requests'" class="leave-content-section">
+    
+    <!-- Filter Buttons -->
+    <div class="filter-section">
+      <h3>Filter by Status:</h3>
+      <div class="filter-buttons">
+        <button 
+          class="filter-btn" 
+          [class.active]="shiftChangeRequestFilter === 'all'"
+          (click)="setShiftChangeRequestFilter('all')">
+          All ({{ allShiftChangeRequests.length }})
+        </button>
+        <button 
+          class="filter-btn filter-pending" 
+          [class.active]="shiftChangeRequestFilter === 'pending'"
+          (click)="setShiftChangeRequestFilter('pending')">
+          Pending ({{ pendingShiftChangeRequests.length }})
+        </button>
+        <button 
+          class="filter-btn filter-approved" 
+          [class.active]="shiftChangeRequestFilter === 'approved'"
+          (click)="setShiftChangeRequestFilter('approved')">
+          Approved ({{ approvedShiftChangeRequests.length }})
+        </button>
+        <button 
+          class="filter-btn filter-rejected" 
+          [class.active]="shiftChangeRequestFilter === 'rejected'"
+          (click)="setShiftChangeRequestFilter('rejected')">
+          Rejected ({{ rejectedShiftChangeRequests.length }})
+        </button>
+      </div>
+    </div>
+
+    <!-- Requests Table -->
+    <div *ngIf="filteredShiftChangeRequests.length === 0" class="empty-state">
+      <p>📭 No shift change requests found</p>
+    </div>
+
+    <div *ngIf="filteredShiftChangeRequests.length > 0" class="table-container">
+      <table class="leave-table">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Current Shift</th>
+            <th>Requested Shift</th>
+            <th>Type</th>
+            <th>Effective From</th>
+            <th>Effective To</th>
+            <th>Reason</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let request of filteredShiftChangeRequests">
+            <td>
+              <strong>{{ request.employeeName }}</strong><br>
+              <small class="text-muted-small">ID: {{ request.employeeId }}</small>
+            </td>
+            <td><strong>{{ request.currentShift?.shiftName }}</strong></td>
+            <td><strong>{{ request.requestedShift?.shiftName }}</strong></td>
+            <td>
+              <span class="assignment-type-badge">
+                {{ request.requestType | titlecase }}
+              </span>
+            </td>
+            <td>{{ formatDate(request.effectiveFrom) }}</td>
+            <td>{{ request.effectiveTo ? formatDate(request.effectiveTo) : 'N/A' }}</td>
+            <td class="reason-cell">{{ request.reason }}</td>
+            <td>
+              <span class="status-badge-leave" [class]="getShiftChangeStatusClass(request.status)">
+                {{ request.status | uppercase }}
+              </span>
+            </td>
+            <td>
+              <div class="action-buttons" *ngIf="request.status === 'pending'">
+                <button 
+                  class="btn-action btn-approve" 
+                  (click)="openApproveShiftChangeModal(request)"
+                  title="Approve">
+                  ✓
+                </button>
+                <button 
+                  class="btn-action btn-reject" 
+                  (click)="openRejectShiftChangeModal(request)"
+                  title="Reject">
+                  ✗
+                </button>
+              </div>
+              <div *ngIf="request.status !== 'pending'" class="processed-info">
+                <small>
+                  {{ request.status | titlecase }} by<br>
+                  {{ request.approvedBy }}<br>
+                  {{ formatDate(request.approvedDate || '') }}
+                </small>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SHIFT CHANGE REQUEST MODAL ==================== -->
+<div class="modal-overlay" *ngIf="showShiftChangeModal" (click)="closeShiftChangeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ shiftChangeActionType === 'approve' ? '✓ Approve' : '✗ Reject' }} Shift Change Request</h2>
+      <button class="modal-close" (click)="closeShiftChangeModal()">×</button>
+    </div>
+
+    <div class="modal-body" *ngIf="selectedShiftChangeRequest">
+      <div class="leave-details">
+        <div class="detail-row">
+          <span class="detail-label">Employee:</span>
+          <span class="detail-value">
+            <strong>{{ selectedShiftChangeRequest.employeeName }}</strong> 
+            ({{ selectedShiftChangeRequest.employeeId }})
+          </span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Current Shift:</span>
+          <span class="detail-value">
+            <strong>{{ selectedShiftChangeRequest.currentShift?.shiftName }}</strong>
+          </span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Requested Shift:</span>
+          <span class="detail-value">
+            <strong>{{ selectedShiftChangeRequest.requestedShift?.shiftName }}</strong>
+          </span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Request Type:</span>
+          <span class="detail-value">{{ selectedShiftChangeRequest.requestType | titlecase }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Effective From:</span>
+          <span class="detail-value">{{ formatDate(selectedShiftChangeRequest.effectiveFrom) }}</span>
+        </div>
+        <div class="detail-row" *ngIf="selectedShiftChangeRequest.effectiveTo">
+          <span class="detail-label">Effective To:</span>
+          <span class="detail-value">{{ formatDate(selectedShiftChangeRequest.effectiveTo) }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Reason:</span>
+          <span class="detail-value">{{ selectedShiftChangeRequest.reason }}</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="shiftChangeRemarks">HR Remarks (Optional):</label>
+        <textarea 
+          id="shiftChangeRemarks" 
+          [(ngModel)]="shiftChangeRemarks"
+          class="form-control"
+          rows="3"
+          placeholder="Add any comments or remarks..."></textarea>
+      </div>
+
+      <div class="confirmation-message" [class]="shiftChangeActionType === 'approve' ? 'confirm-approve' : 'confirm-reject'">
+        <p>
+          Are you sure you want to 
+          <strong>{{ shiftChangeActionType === 'approve' ? 'APPROVE' : 'REJECT' }}</strong> 
+          this shift change request?
+        </p>
+        <p *ngIf="shiftChangeActionType === 'approve'" class="warning-text">
+          ⚠️ Approving will create a new shift assignment for this employee.
+        </p>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="closeShiftChangeModal()">Cancel</button>
+      <button 
+        class="btn"
+        [class.btn-success]="shiftChangeActionType === 'approve'"
+        [class.btn-danger]="shiftChangeActionType === 'reject'"
+        (click)="confirmShiftChangeAction()"
+        [disabled]="loading">
+        <span *ngIf="!loading">
+          {{ shiftChangeActionType === 'approve' ? '✓ Approve' : '✗ Reject' }}
+        </span>
+        <span *ngIf="loading">Processing...</span>
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,1125 @@
+<div class="dashboard-container">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <h2>Employee Management System</h2>
+    </div>
+    <div class="navbar-menu">
+      <span class="user-info">Welcome, {{ currentUser?.name }} (Employee)</span>
+      <button class="btn btn-logout" (click)="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="dashboard-content">
+    
+    <!-- Message Alert -->
+    <div *ngIf="message" class="alert" [ngClass]="'alert-' + messageType">
+      {{ message }}
+    </div>
+
+    <!-- Main Tabs -->
+ <!-- Main Tabs -->
+<!-- Main Tabs -->
+<div class="main-tabs">
+  <button 
+    class="main-tab-btn" 
+    [class.active]="activeTab === 'attendance'" 
+    (click)="setActiveTab('attendance')">
+    Attendance
+  </button>
+  <button 
+    class="main-tab-btn" 
+    [class.active]="activeTab === 'leave'" 
+    (click)="setActiveTab('leave')">
+    Leave Management
+  </button>
+  <button 
+    class="main-tab-btn" 
+    [class.active]="activeTab === 'regularization'" 
+    (click)="setActiveTab('regularization')">
+    Regularization
+  </button>
+  <button 
+    class="main-tab-btn" 
+    [class.active]="activeTab === 'shift'" 
+    (click)="setActiveTab('shift')">
+    Shift Management
+  </button>
+  <button 
+    class="main-tab-btn" 
+    [class.active]="activeTab === 'profile'" 
+    (click)="setActiveTab('profile')">
+    👤 My Profile
+  </button>
+</div>
+
+
+    <!-- ==================== ATTENDANCE TAB ==================== -->
+    <div *ngIf="activeTab === 'attendance'" class="tab-content-wrapper">
+      <div class="dashboard-header">
+        <h1>Employee Dashboard</h1>
+        <p>Track your attendance and view your work status</p>
+      </div>
+
+      <!-- Check-in/Check-out Buttons -->
+      <div class="attendance-actions">
+        <button 
+          class="btn btn-check-in" 
+          (click)="checkIn()" 
+          [disabled]="!canCheckIn || loading">
+          <span *ngIf="!loading">✓ Check In</span>
+          <span *ngIf="loading">Loading...</span>
+        </button>
+        <button 
+          class="btn btn-check-out" 
+          (click)="checkOut()" 
+          [disabled]="!canCheckOut || loading">
+          <span *ngIf="!loading">✗ Check Out</span>
+          <span *ngIf="loading">Loading...</span>
+        </button>
+      </div>
+
+      <div *ngIf="todayAttendance && todayAttendance.checkInTime && !todayAttendance.checkOutTime" 
+     class="working-hours-section">
+  <div class="working-hours-card">
+    <h3>⏰ Working Hours Today</h3>
+    
+    <div class="hours-display">
+      <div class="hours-item">
+        <span class="hours-label">Current Hours:</span>
+        <span class="hours-value">{{ workingHoursInfo.currentWorkingHours }} / 9 hrs</span>
+      </div>
+      
+      <div class="hours-item">
+        <span class="hours-label">Remaining:</span>
+        <span class="hours-value" [class.completed]="workingHoursInfo.remainingHours === 0">
+          {{ workingHoursInfo.remainingHours }} hrs
+        </span>
+      </div>
+      
+      <div class="hours-item">
+        <span class="hours-label">Expected Check-out:</span>
+        <span class="hours-value">{{ workingHoursInfo.expectedCheckOutTime }}</span>
+      </div>
+    </div>
+    
+    <!-- Progress Bar -->
+    <div class="progress-container">
+      <div class="progress-bar" 
+           [style.width.%]="(workingHoursInfo.currentWorkingHours / 9) * 100"
+           [class.completed]="workingHoursInfo.currentWorkingHours >= 9">
+      </div>
+    </div>
+    <p class="progress-text">
+      {{ ((workingHoursInfo.currentWorkingHours / 9) * 100).toFixed(0) }}% Complete
+    </p>
+    
+    <!-- Status Message -->
+    <div class="status-message" 
+         [class.can-checkout]="workingHoursInfo.canCheckOut"
+         [class.cannot-checkout]="!workingHoursInfo.canCheckOut">
+      <span *ngIf="workingHoursInfo.canCheckOut">
+        ✓ You can check out now! Minimum working hours completed.
+      </span>
+      <span *ngIf="!workingHoursInfo.canCheckOut">
+        ⚠ Please complete {{ workingHoursInfo.remainingHours.toFixed(2) }} more hours before checking out.
+      </span>
+    </div>
+  </div>
+</div>
+
+      <!-- Dashboard Cards -->
+      <div class="dashboard-cards">
+        <div class="card">
+          <h3>Days Present</h3>
+          <p class="card-number">{{ stats.daysPresent }}</p>
+        </div>
+
+        <div class="card">
+          <h3>Leave Balance</h3>
+          <p class="card-number">{{ stats.leaveBalance }}</p>
+        </div>
+
+        <div class="card">
+          <h3>Today's Status</h3>
+          <p class="card-status">{{ stats.todayStatus }}</p>
+        </div>
+      </div>
+
+      <!-- Monthly Attendance Calendar -->
+      <div class="calendar-section">
+        <div class="calendar-header">
+          <h3> Monthly Attendance Calendar</h3>
+          <div class="calendar-controls">
+            <button class="btn-calendar" (click)="previousMonth()">‹ Prev</button>
+            <span class="current-month">
+              {{ monthNames[currentMonth.getMonth()] }} {{ currentMonth.getFullYear() }}
+            </span>
+            <button class="btn-calendar" (click)="nextMonth()">Next ›</button>
+            <button class="btn-calendar btn-today" (click)="goToCurrentMonth()">Today</button>
+          </div>
+        </div>
+
+        <div class="calendar-legend">
+          <span class="legend-item">
+            <span class="legend-color legend-present"></span> Present
+          </span>
+          <span class="legend-item">
+            <span class="legend-color legend-partial"></span> Partial
+          </span>
+          <span class="legend-item">
+            <span class="legend-color legend-absent"></span> Absent
+          </span>
+          <span class="legend-item">
+            <span class="legend-color legend-future"></span> Future/No Data
+          </span>
+        </div>
+
+        <div class="calendar-grid">
+          <div class="calendar-day-header" *ngFor="let dayName of dayNames">
+            {{ dayName }}
+          </div>
+
+          <div 
+            *ngFor="let calendarDay of calendarDays" 
+            class="calendar-day"
+            [ngClass]="{
+              'day-empty': calendarDay.status === 'empty',
+              'day-present': calendarDay.status === 'present',
+              'day-partial': calendarDay.status === 'partial',
+              'day-absent': calendarDay.status === 'absent',
+              'day-no-record': calendarDay.status === 'no-record',
+              'day-future': calendarDay.status === 'future',
+              'day-today': calendarDay.isToday
+            }"
+            [title]="calendarDay.attendance ? 
+                     'In: ' + (calendarDay.attendance.checkInTime || '-') + 
+                     ' | Out: ' + (calendarDay.attendance.checkOutTime || '-') : 
+                     'No record'">
+            <span class="day-number">{{ calendarDay.day }}</span>
+            <span class="day-status" *ngIf="calendarDay.day && calendarDay.status === 'present'">✓</span>
+            <span class="day-status" *ngIf="calendarDay.day && calendarDay.status === 'partial'">⚠</span>
+            <span class="day-status" *ngIf="calendarDay.day && calendarDay.status === 'absent'">✗</span>
+          </div>
+        </div>
+
+        <div class="calendar-summary">
+          <p>
+            <strong>This Month:</strong> 
+            Present: <span class="summary-present">{{ getPresentDaysCount() }}</span> | 
+            Partial: <span class="summary-partial">{{ getPartialDaysCount() }}</span> | 
+            Absent: <span class="summary-absent">{{ getAbsentDaysCount() }}</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Today's Attendance Details -->
+      <div class="attendance-details" *ngIf="todayAttendance">
+        <h3>Today's Attendance Details</h3>
+        <div class="detail-row">
+          <span class="label">Date:</span>
+          <span class="value">{{ todayAttendance.date }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Check-In Time:</span>
+          <span class="value">{{ todayAttendance.checkInTime || '-' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Check-Out Time:</span>
+          <span class="value">{{ todayAttendance.checkOutTime || '-' }}</span>
+        </div>
+        <div class="detail-row" *ngIf="todayAttendance.workingHours">
+          <span class="label">Working Hours:</span>
+          <span class="value">{{ todayAttendance.workingHours }} hours</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Status:</span>
+          <span class="value status-badge" [ngClass]="'status-' + todayAttendance.status">
+            {{ todayAttendance.status | uppercase }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Welcome Info Box -->
+      <div class="info-box" *ngIf="!todayAttendance">
+        <h3>👋 Welcome to Employee Dashboard!</h3>
+        <p>Click "Check In" to start tracking your attendance for today.</p>
+      </div>
+    </div>
+
+    <!-- ==================== LEAVE MANAGEMENT TAB ==================== -->
+    <div *ngIf="activeTab === 'leave'" class="tab-content-wrapper">
+      <div class="leave-header-section">
+        <h1>Leave Management</h1>
+        <p>Manage your leave requests and balances</p>
+      </div>
+
+      <!-- Leave Balance Cards -->
+      <div class="balance-cards" *ngIf="leaveBalance">
+        <div class="balance-card card-casual">
+          <div class="card-content">
+            <h3>Casual Leave</h3>
+            <p class="card-number-leave">{{ leaveBalance.casualLeave }} <span class="card-label">days</span></p>
+          </div>
+        </div>
+
+        <div class="balance-card card-sick">
+          <div class="card-content">
+            <h3>Sick Leave</h3>
+            <p class="card-number-leave">{{ leaveBalance.sickLeave }} <span class="card-label">days</span></p>
+          </div>
+        </div>
+
+        <div class="balance-card card-annual">
+          <div class="card-content">
+            <h3>Annual Leave</h3>
+            <p class="card-number-leave">{{ leaveBalance.annualLeave }} <span class="card-label">days</span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leave Sub-tabs -->
+      <div class="leave-tabs">
+        <button 
+          class="leave-tab-btn" 
+          [class.active]="leaveTab === 'apply'" 
+          (click)="setLeaveTab('apply')">
+          Apply Leave
+        </button>
+        <button 
+          class="leave-tab-btn" 
+          [class.active]="leaveTab === 'history'" 
+          (click)="setLeaveTab('history')">
+          My Leaves
+        </button>
+      </div>
+
+      <!-- Apply Leave Form -->
+      <div *ngIf="leaveTab === 'apply'" class="leave-content-section">
+        <div class="form-container">
+          <h2>Apply for Leave</h2>
+          
+          <form (ngSubmit)="onSubmitLeave()">
+            <div class="form-group">
+              <label for="leaveType">Leave Type *</label>
+              <select 
+                id="leaveType" 
+                name="leaveType" 
+                [(ngModel)]="leaveForm.leaveType" 
+                class="form-control"
+                required>
+                <option value="casual">Casual Leave</option>
+                <option value="sick">Sick Leave</option>
+                <option value="annual">Annual Leave</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="startDate">Start Date *</label>
+                <input 
+                  type="date" 
+                  id="startDate" 
+                  name="startDate" 
+                  [(ngModel)]="leaveForm.startDate" 
+                  class="form-control"
+                  required>
+              </div>
+
+              <div class="form-group">
+                <label for="endDate">End Date *</label>
+                <input 
+                  type="date" 
+                  id="endDate" 
+                  name="endDate" 
+                  [(ngModel)]="leaveForm.endDate" 
+                  class="form-control"
+                  [min]="leaveForm.startDate"
+                  required>
+              </div>
+            </div>
+
+            <div class="total-days" *ngIf="totalDays > 0">
+              <strong>Total Days:</strong> {{ totalDays }} day(s)
+            </div>
+
+            <div class="form-group">
+              <label for="reason">Reason *</label>
+              <textarea 
+                id="reason" 
+                name="reason" 
+                [(ngModel)]="leaveForm.reason" 
+                class="form-control"
+                rows="4"
+                placeholder="Enter reason for leave..."
+                required></textarea>
+            </div>
+
+            <button 
+              type="submit" 
+              class="btn btn-primary btn-block" 
+              [disabled]="loading">
+              <span *ngIf="!loading">✓ Submit Leave Request</span>
+              <span *ngIf="loading">Submitting...</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Leave History -->
+      <div *ngIf="leaveTab === 'history'" class="leave-content-section">
+        <h2>My Leave History</h2>
+        
+        <div *ngIf="myLeaves.length === 0" class="empty-state">
+          <p>No leave records found</p>
+          <p class="empty-subtitle">Apply for leave to see your history here</p>
+        </div>
+
+        <div *ngIf="myLeaves.length > 0" class="table-container">
+          <table class="leave-table">
+            <thead>
+              <tr>
+                <th>Leave Type</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Days</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Applied On</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let leave of myLeaves">
+                <td>
+                  <span class="leave-type-badge" [class]="'badge-' + leave.leaveType">
+                    {{ leave.leaveType | titlecase }}
+                  </span>
+                </td>
+                <td>{{ formatDate(leave.startDate) }}</td>
+                <td>{{ formatDate(leave.endDate) }}</td>
+                <td><strong>{{ leave.totalDays }}</strong></td>
+                <td class="reason-cell">{{ leave.reason }}</td>
+                <td>
+                  <span class="status-badge-leave" [class]="getStatusClass(leave.status)">
+                    {{ leave.status | uppercase }}
+                  </span>
+                </td>
+                <td>{{ formatDate(leave.appliedDate) }}</td>
+                <td>
+                  <button 
+                    *ngIf="leave.status === 'pending'"
+                    class="btn-small btn-danger-small" 
+                    (click)="cancelLeave(leave.id)">
+                    Cancel
+                  </button>
+                  <span *ngIf="leave.status !== 'pending'" class="text-muted-small">-</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== REGULARIZATION TAB ==================== -->
+<div *ngIf="activeTab === 'regularization'" class="tab-content-wrapper">
+  <div class="leave-header-section">
+    <h1>Attendance Regularization</h1>
+    <p>Request corrections for missed or incorrect attendance records</p>
+  </div>
+
+  <!-- Info Box -->
+  <div class="info-box-regularization">
+    <h4>ℹ️ When to use Regularization?</h4>
+    <ul>
+      <li>Forgot to check-in or check-out</li>
+      <li>System error during check-in/check-out</li>
+      <li>Incorrect time recorded</li>
+      <li>Missing attendance record for a valid working day</li>
+    </ul>
+  </div>
+
+  <!-- Regularization Sub-tabs -->
+  <div class="leave-tabs">
+    <button 
+      class="leave-tab-btn" 
+      [class.active]="regularizationTab === 'apply'" 
+      (click)="setRegularizationTab('apply')">
+      Apply Regularization
+    </button>
+    <button 
+      class="leave-tab-btn" 
+      [class.active]="regularizationTab === 'history'" 
+      (click)="setRegularizationTab('history')">
+      My Requests
+    </button>
+  </div>
+
+  <!-- Apply Regularization Form -->
+  <div *ngIf="regularizationTab === 'apply'" class="leave-content-section">
+    <div class="form-container">
+      <h2>Apply for Attendance Regularization</h2>
+      
+      <form (ngSubmit)="onSubmitRegularization()">
+        <div class="form-group">
+          <label for="regDate">Date *</label>
+          <input 
+            type="date" 
+            id="regDate" 
+            name="regDate" 
+            [(ngModel)]="regularizationForm.date" 
+            class="form-control"
+            [max]="getCurrentDate()"
+            required>
+          <small class="form-hint">Select the date for which you need regularization</small>
+        </div>
+
+        <div class="form-group">
+          <label for="requestType">Request Type *</label>
+          <select 
+            id="requestType" 
+            name="requestType" 
+            [(ngModel)]="regularizationForm.requestType" 
+            class="form-control"
+            required>
+            <option value="missing-checkin">Missing Check-in</option>
+            <option value="missing-checkout">Missing Check-out</option>
+            <option value="forgot-checkin">Forgot to Check-in</option>
+            <option value="forgot-checkout">Forgot to Check-out</option>
+            <option value="incorrect-time">Incorrect Time Recorded</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="regCheckInTime">Requested Check-In Time</label>
+            <input 
+              type="time" 
+              id="regCheckInTime" 
+              name="regCheckInTime" 
+              [(ngModel)]="regularizationForm.requestedCheckInTime" 
+              class="form-control">
+            <small class="form-hint">Leave blank if not applicable</small>
+          </div>
+
+          <div class="form-group">
+            <label for="regCheckOutTime">Requested Check-Out Time</label>
+            <input 
+              type="time" 
+              id="regCheckOutTime" 
+              name="regCheckOutTime" 
+              [(ngModel)]="regularizationForm.requestedCheckOutTime" 
+              class="form-control">
+            <small class="form-hint">Leave blank if not applicable</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="regReason">Reason for Regularization *</label>
+          <textarea 
+            id="regReason" 
+            name="regReason" 
+            [(ngModel)]="regularizationForm.reason" 
+            class="form-control"
+            rows="4"
+            placeholder="Explain why you need this regularization..."
+            required></textarea>
+        </div>
+
+        <button 
+          type="submit" 
+          class="btn btn-primary btn-block" 
+          [disabled]="loading">
+          <span *ngIf="!loading">✓ Submit Regularization Request</span>
+          <span *ngIf="loading">Submitting...</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Regularization History -->
+  <div *ngIf="regularizationTab === 'history'" class="leave-content-section">
+    <h2>My Regularization Requests</h2>
+    
+    <div *ngIf="myRegularizations.length === 0" class="empty-state">
+      <p>No regularization requests found</p>
+      <p class="empty-subtitle">Apply for regularization to see your history here</p>
+    </div>
+
+    <div *ngIf="myRegularizations.length > 0" class="table-container">
+      <table class="leave-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Request Type</th>
+            <th>Requested Check-In</th>
+            <th>Requested Check-Out</th>
+            <th>Reason</th>
+            <th>Status</th>
+            <th>Applied On</th>
+            <th>HR Remarks</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let reg of myRegularizations">
+            <td>{{ formatDate(reg.date) }}</td>
+            <td>
+              <span class="request-type-badge">
+                {{ getRequestTypeLabel(reg.requestType) }}
+              </span>
+            </td>
+            <td>{{ reg.requestedCheckInTime || '-' }}</td>
+            <td>{{ reg.requestedCheckOutTime || '-' }}</td>
+            <td class="reason-cell">{{ reg.reason }}</td>
+            <td>
+              <span class="status-badge-leave" [class]="getRegularizationStatusClass(reg.status)">
+                {{ reg.status | uppercase }}
+              </span>
+            </td>
+            <td>{{ formatDate(reg.appliedDate) }}</td>
+            <td class="reason-cell">
+              <span *ngIf="reg.hrRemarks">{{ reg.hrRemarks }}</span>
+              <span *ngIf="!reg.hrRemarks" class="text-muted-small">-</span>
+            </td>
+            <td>
+              <button 
+                *ngIf="reg.status === 'pending'"
+                class="btn-small btn-danger-small" 
+                (click)="cancelRegularization(reg.id)">
+                Cancel
+              </button>
+              <span *ngIf="reg.status !== 'pending'" class="text-muted-small">
+                {{ reg.status === 'approved' ? '✓ Approved' : '✗ Rejected' }}
+                <br>
+                <small>by {{ reg.approvedBy }}</small>
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ==================== SHIFT MANAGEMENT TAB ==================== -->
+<div *ngIf="activeTab === 'shift'" class="tab-content-wrapper">
+  <div class="leave-header-section">
+    <h1>Shift Management</h1>
+    <p>View your shift details and request shift changes</p>
+  </div>
+
+  <!-- Current Shift Info Card -->
+  <div class="shift-info-card" *ngIf="currentShift">
+    <h3>📋 Your Current Shift</h3>
+    <div class="shift-details-grid">
+      <div class="shift-detail-item">
+        <span class="shift-label">Shift Name:</span>
+        <span class="shift-value"><strong>{{ currentShift.shift?.shiftName }}</strong></span>
+      </div>
+      <div class="shift-detail-item">
+        <span class="shift-label">Shift Type:</span>
+        <span class="shift-value">
+          <span class="shift-type-badge" [class]="'badge-' + currentShift.shift?.shiftType">
+            {{ currentShift.shift?.shiftType | titlecase }}
+          </span>
+        </span>
+      </div>
+      <div class="shift-detail-item">
+        <span class="shift-label">Timing:</span>
+        <span class="shift-value">
+          {{ currentShift.shift?.startTime }} - {{ currentShift.shift?.endTime }}
+        </span>
+      </div>
+      <div class="shift-detail-item">
+        <span class="shift-label">Working Hours:</span>
+        <span class="shift-value">{{ currentShift.shift?.workingHours }} hours</span>
+      </div>
+      <div class="shift-detail-item">
+        <span class="shift-label">Grace Period:</span>
+        <span class="shift-value">{{ currentShift.shift?.gracePeriodMinutes }} minutes</span>
+      </div>
+      <div class="shift-detail-item">
+        <span class="shift-label">Assignment Type:</span>
+        <span class="shift-value">
+          <span class="assignment-type-badge">{{ currentShift.assignmentType | titlecase }}</span>
+        </span>
+      </div>
+      <div class="shift-detail-item">
+        <span class="shift-label">Effective From:</span>
+        <span class="shift-value">{{ formatDate(currentShift.effectiveFrom) }}</span>
+      </div>
+      <div class="shift-detail-item" *ngIf="currentShift.effectiveTo">
+        <span class="shift-label">Effective To:</span>
+        <span class="shift-value">{{ formatDate(currentShift.effectiveTo) }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-box" *ngIf="!currentShift">
+    <h3>ℹ️ No Shift Assigned</h3>
+    <p>You don't have any shift assigned yet. Please contact HR for shift assignment.</p>
+  </div>
+
+  <!-- Shift Sub-tabs -->
+  <div class="leave-tabs">
+    <button 
+      class="leave-tab-btn" 
+      [class.active]="shiftTab === 'view'" 
+      (click)="setShiftTab('view')">
+      My Shift
+    </button>
+    <button 
+      class="leave-tab-btn" 
+      [class.active]="shiftTab === 'change'" 
+      (click)="setShiftTab('change')">
+      Request Shift Change
+    </button>
+    <button 
+      class="leave-tab-btn" 
+      [class.active]="shiftTab === 'history'" 
+      (click)="setShiftTab('history')">
+      My Requests
+    </button>
+  </div>
+
+  <!-- View Shift Details -->
+  <div *ngIf="shiftTab === 'view'" class="leave-content-section">
+    <h2>Shift Details</h2>
+    
+    <div *ngIf="currentShift && currentShift.shift" class="shift-full-details">
+      <div class="detail-card">
+        <h4>⏰ Shift Timings</h4>
+        <p><strong>Start Time:</strong> {{ currentShift.shift.startTime }}</p>
+        <p><strong>End Time:</strong> {{ currentShift.shift.endTime }}</p>
+        <p><strong>Break Duration:</strong> {{ currentShift.shift.breakDurationMinutes }} minutes</p>
+      </div>
+
+      <div class="detail-card">
+        <h4>📅 Weekly Schedule</h4>
+        <p><strong>Working Days:</strong> Monday to Friday</p>
+        <p><strong>Weekly Offs:</strong> 
+          <span *ngFor="let day of currentShift.shift.weeklyOffs">
+            {{ ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][day] }}
+          </span>
+        </p>
+      </div>
+
+      <div class="detail-card" *ngIf="currentShift.shift.description">
+        <h4>📝 Description</h4>
+        <p>{{ currentShift.shift.description }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Request Shift Change -->
+  <div *ngIf="shiftTab === 'change'" class="leave-content-section">
+    <div class="form-container">
+      <h2>Request Shift Change</h2>
+      
+      <div *ngIf="!currentShift" class="alert alert-warning">
+        <p>⚠️ You need to have an active shift assignment before requesting a shift change.</p>
+      </div>
+
+      <form *ngIf="currentShift" (ngSubmit)="onSubmitShiftChange()">
+        <div class="form-group">
+          <label>Current Shift</label>
+          <input 
+            type="text" 
+            class="form-control" 
+            [value]="currentShift.shift?.shiftName"
+            disabled>
+        </div>
+
+        <div class="form-group">
+          <label for="requestedShift">Requested Shift *</label>
+        <select 
+            id="requestedShift" 
+            name="requestedShift" 
+            [(ngModel)]="shiftChangeForm.requestedShiftId" 
+            class="form-control"
+            required>
+            <option [ngValue]="null">Select a shift</option>  <!-- ✅ Use [ngValue]="null" -->
+            <option 
+              *ngFor="let shift of availableShifts" 
+              [ngValue]="shift.id"
+              [disabled]="shift.id === currentShift?.shiftId">  <!-- ✅ Add optional chaining -->
+              {{ shift.shiftName }} ({{ shift.startTime }} - {{ shift.endTime }})
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="requestType">Request Type *</label>
+          <select 
+            id="requestType" 
+            name="requestType" 
+            [(ngModel)]="shiftChangeForm.requestType" 
+            class="form-control"
+            required>
+            <option value="temporary">Temporary Change</option>
+            <option value="permanent">Permanent Change</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="effectiveFrom">Effective From *</label>
+            <input 
+              type="date" 
+              id="effectiveFrom" 
+              name="effectiveFrom" 
+              [(ngModel)]="shiftChangeForm.effectiveFrom" 
+              class="form-control"
+              [min]="getCurrentDate()"
+              required>
+          </div>
+
+          <div class="form-group" *ngIf="shiftChangeForm.requestType === 'temporary'">
+            <label for="effectiveTo">Effective To *</label>
+            <input 
+              type="date" 
+              id="effectiveTo" 
+              name="effectiveTo" 
+              [(ngModel)]="shiftChangeForm.effectiveTo" 
+              class="form-control"
+              [min]="shiftChangeForm.effectiveFrom"
+              required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="shiftReason">Reason for Shift Change *</label>
+          <textarea 
+            id="shiftReason" 
+            name="shiftReason" 
+            [(ngModel)]="shiftChangeForm.reason" 
+            class="form-control"
+            rows="4"
+            placeholder="Explain why you need this shift change..."
+            required></textarea>
+        </div>
+
+        <button 
+          type="submit" 
+          class="btn btn-primary btn-block" 
+          [disabled]="loading">
+          <span *ngIf="!loading">✓ Submit Shift Change Request</span>
+          <span *ngIf="loading">Submitting...</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shift Change Request History -->
+  <div *ngIf="shiftTab === 'history'" class="leave-content-section">
+    <h2>My Shift Change Requests</h2>
+    
+    <div *ngIf="myShiftChangeRequests.length === 0" class="empty-state">
+      <p>No shift change requests found</p>
+      <p class="empty-subtitle">Request a shift change to see your history here</p>
+    </div>
+
+    <div *ngIf="myShiftChangeRequests.length > 0" class="table-container">
+      <table class="leave-table">
+        <thead>
+          <tr>
+            <th>Current Shift</th>
+            <th>Requested Shift</th>
+            <th>Request Type</th>
+            <th>Effective From</th>
+            <th>Effective To</th>
+            <th>Reason</th>
+            <th>Status</th>
+            <th>Applied On</th>
+            <th>HR Remarks</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let request of myShiftChangeRequests">
+            <td>
+              <strong>{{ request.currentShift?.shiftName }}</strong>
+            </td>
+            <td>
+              <strong>{{ request.requestedShift?.shiftName }}</strong>
+            </td>
+            <td>
+              <span class="assignment-type-badge">
+                {{ request.requestType | titlecase }}
+              </span>
+            </td>
+            <td>{{ formatDate(request.effectiveFrom) }}</td>
+            <td>{{ request.effectiveTo ? formatDate(request.effectiveTo) : 'N/A' }}</td>
+            <td class="reason-cell">{{ request.reason }}</td>
+            <td>
+              <span class="status-badge-leave" [class]="getShiftStatusClass(request.status)">
+                {{ request.status | uppercase }}
+              </span>
+            </td>
+            <td>{{ formatDate(request.appliedDate) }}</td>
+            <td class="reason-cell">
+              <span *ngIf="request.hrRemarks">{{ request.hrRemarks }}</span>
+              <span *ngIf="!request.hrRemarks" class="text-muted-small">-</span>
+            </td>
+            <td>
+              <button 
+                *ngIf="request.status === 'pending'"
+                class="btn-small btn-danger-small" 
+                (click)="cancelShiftChangeRequest(request.id)">
+                Cancel
+              </button>
+              <span *ngIf="request.status !== 'pending'" class="text-muted-small">
+                {{ request.status === 'approved' ? '✓ Approved' : '✗ Rejected' }}
+                <br>
+                <small>by {{ request.approvedBy }}</small>
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ==================== PROFILE TAB ==================== -->
+<div *ngIf="activeTab === 'profile'" class="tab-content-wrapper">
+  <div class="leave-header-section">
+    <h1>My Profile</h1>
+    <p>View and manage your personal information</p>
+  </div>
+
+  <!-- Profile Completion Widget -->
+  <div class="profile-completion-card" *ngIf="profile">
+    <h3>📊 Profile Completion</h3>
+    <div class="completion-circle">
+      <svg width="100" height="100">
+        <circle cx="50" cy="50" r="40" fill="none" stroke="#e0e0e0" stroke-width="8"></circle>
+        <circle 
+          cx="50" 
+          cy="50" 
+          r="40" 
+          fill="none" 
+          [attr.stroke]="getCompletionColor()" 
+          stroke-width="8"
+          [attr.stroke-dasharray]="(profileCompletion / 100 * 251) + ' 251'"
+          stroke-linecap="round"
+          transform="rotate(-90 50 50)">
+        </circle>
+      </svg>
+      <div class="completion-percentage">{{ profileCompletion }}%</div>
+    </div>
+    <p *ngIf="profileCompletion < 100" class="completion-msg">
+      Complete your profile to unlock all features
+    </p>
+    <p *ngIf="profileCompletion === 100" class="completion-msg success">
+      ✓ Your profile is 100% complete!
+    </p>
+  </div>
+
+  <!-- Profile Sub-tabs -->
+  <div class="leave-tabs">
+    <button 
+      class="leave-tab-btn" 
+      [class.active]="profileTab === 'view'" 
+      (click)="setProfileTab('view')">
+      👁️ View Profile
+    </button>
+    <button 
+      class="leave-tab-btn" 
+      [class.active]="profileTab === 'edit'" 
+      (click)="setProfileTab('edit')">
+      ✏️ Edit Profile
+    </button>
+  </div>
+
+  <!-- View Profile -->
+  <div *ngIf="profileTab === 'view'" class="leave-content-section">
+    <div *ngIf="!profile" class="empty-state">
+      <p>Loading profile...</p>
+    </div>
+
+    <div *ngIf="profile" class="profile-view-container">
+      <!-- Personal Information -->
+      <div class="profile-section-card">
+        <h3>👤 Personal Information</h3>
+        <div class="profile-info-grid">
+          <div class="info-item">
+            <span class="info-label">Date of Birth:</span>
+            <span class="info-value">{{ profile.dateOfBirth ? formatDate(profile.dateOfBirth) : '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Gender:</span>
+            <span class="info-value">{{ profile.gender ? (profile.gender | titlecase) : '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Marital Status:</span>
+            <span class="info-value">{{ profile.maritalStatus ? (profile.maritalStatus | titlecase) : '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Blood Group:</span>
+            <span class="info-value">{{ profile.bloodGroup || '-' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Information -->
+      <div class="profile-section-card">
+        <h3>📞 Contact Information</h3>
+        <div class="profile-info-grid">
+          <div class="info-item">
+            <span class="info-label">Phone Number:</span>
+            <span class="info-value">{{ profile.phoneNumber || '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Alternate Phone:</span>
+            <span class="info-value">{{ profile.alternatePhoneNumber || '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Emergency Contact:</span>
+            <span class="info-value">{{ profile.emergencyContactName || '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Emergency Number:</span>
+            <span class="info-value">{{ profile.emergencyContactNumber || '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Relation:</span>
+            <span class="info-value">{{ profile.emergencyContactRelation || '-' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Address Information -->
+      <div class="profile-section-card">
+        <h3>🏠 Address Information</h3>
+        <div class="address-section">
+          <h4>Current Address</h4>
+          <p class="address-text">
+            {{ profile.currentAddress || '-' }}<br>
+            {{ profile.currentCity || '-' }}, {{ profile.currentState || '-' }} - {{ profile.currentPincode || '-' }}
+          </p>
+        </div>
+        <div class="address-section">
+          <h4>Permanent Address</h4>
+          <p class="address-text">
+            {{ profile.permanentAddress || '-' }}<br>
+            {{ profile.permanentCity || '-' }}, {{ profile.permanentState || '-' }} - {{ profile.permanentPincode || '-' }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Professional Information -->
+      <div class="profile-section-card">
+        <h3>💼 Professional Information</h3>
+        <div class="profile-info-grid">
+          <div class="info-item">
+            <span class="info-label">Employee Code:</span>
+            <span class="info-value">{{ profile.employeeCode || '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Designation:</span>
+            <span class="info-value">{{ profile.designation || '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Department:</span>
+            <span class="info-value">{{ profile.department || '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Date of Joining:</span>
+            <span class="info-value">{{ profile.dateOfJoining ? formatDate(profile.dateOfJoining) : '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Reporting Manager:</span>
+            <span class="info-value">{{ profile.reportingManagerName || '-' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bank Details -->
+      <div class="profile-section-card">
+        <h3>🏦 Bank Details & Identification</h3>
+        <div class="profile-info-grid">
+          <div class="info-item">
+            <span class="info-label">Bank Name:</span>
+            <span class="info-value">{{ profile.bankName || '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Account Number:</span>
+            <span class="info-value">{{ profile.bankAccountNumber ? '****' + profile.bankAccountNumber.slice(-4) : '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">IFSC Code:</span>
+            <span class="info-value">{{ profile.ifscCode || '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">PAN Number:</span>
+            <span class="info-value">{{ profile.panNumber || '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Aadhar Number:</span>
+            <span class="info-value">{{ profile.aadharNumber ? '****-****-' + profile.aadharNumber.slice(-4) : '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Passport Number:</span>
+            <span class="info-value">{{ profile.passportNumber || '-' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Education -->
+      <div class="profile-section-card">
+        <h3>🎓 Education</h3>
+        <div class="profile-info-grid">
+          <div class="info-item">
+            <span class="info-label">Highest Qualification:</span>
+            <span class="info-value">{{ profile.highestQualification || '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">University:</span>
+            <span class="info-value">{{ profile.university || '-' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Year of Passing:</span>
+            <span class="info-value">{{ profile.yearOfPassing || '-' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Additional Information -->
+      <div class="profile-section-card">
+        <h3>➕ Additional Information</h3>
+        <div class="additional-info">
+          <div class="info-section">
+            <h4>Skills</h4>
+            <div class="tags-container">
+              <span *ngFor="let skill of profile.skills" class="tag-badge">{{ skill }}</span>
+              <span *ngIf="!profile.skills || profile.skills.length === 0" class="text-muted">No skills added</span>
+            </div>
+          </div>
+          <div class="info-section">
+            <h4>Languages</h4>
+            <div class="tags-container">
+              <span *ngFor="let language of profile.languages" class="tag-badge">{{ language }}</span>
+              <span *ngIf="!profile.languages || profile.languages.length === 0" class="text-muted">No languages added</span>
+            </div>
+          </div>
+          <div class="info-section">
+            <h4>Hobbies & Interests</h4>
+            <p class="hobbies-text">{{ profile.hobbies || 'No hobbies added' }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Profile -->
+  <div *ngIf="profileTab === 'edit'" class="leave-content-section">
+    <app-employee-profile></app-employee-profile>
+  </div>
+</div>
+  </div>
+</div>
